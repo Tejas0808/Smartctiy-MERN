@@ -135,7 +135,6 @@ D:\City\SmartCity-MERN
 │   ├── vite.config.js
 │   └── package.json
 ├── screenshots/
-├── CODE0_USAGE.md
 └── README.md
 ```
 
@@ -280,6 +279,4 @@ Tested end-to-end against a live MongoDB instance (`127.0.0.1/smartcity_mern`):
 
 ## AI Development Experience (Code0)
 
-See [CODE0_USAGE.md](CODE0_USAGE.md) for the documented **3–5 specific development activities** where the **Code0 VS Code extension** (`frigga.code0`) was used, including the prompts given, how Code0 assisted, what was independently verified, and the final outcome.
-
-*(Replace placeholders in `CODE0_USAGE.md` with your genuine Code0 sessions before submitting.)*
+*(Document 3–5 specific development activities where you used the Code0 VS Code extension `frigga.code0`, how it helped, what you independently verified, and the final outcome.)*
