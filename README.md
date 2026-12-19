@@ -271,12 +271,10 @@ Tested end-to-end against a live MongoDB instance (`127.0.0.1/smartcity_mern`):
 
 ## Screenshots / Demonstration
 
-Place screenshots in the `screenshots/` folder and link them here:
-- `screenshots/home.png` – Home Page
-- `screenshots/report-issue.png` – Report Issue (Auto-Suggest + Photo + GPS)
-- `screenshots/admin-dashboard.png` – Admin Dashboard & Manage Issues
-- `screenshots/global-map.png` – Global Issue Map
-- `screenshots/worker-task.png` – Worker Task Details, Navigate to Issue Map & Proof Upload
+### Worker Task Details & Site Navigation Map
+![Worker Task Details and Site Navigation Map](screenshots/worker-task.jpg)
+
+*(Add additional screenshots—Home Page, Report Issue, Admin Dashboard, Global Map—to `screenshots/` and link them here.)*
 
 ---
 
