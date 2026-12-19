@@ -1,201 +1,107 @@
 # SmartCity Issue Reporting System (MERN)
 
-A full-stack **MERN** (MongoDB, Express.js, React.js, Node.js) civic issue reporting platform built for the **Frigga Cloud Software Developer Internship** technical assessment. Inspired by my earlier ASP.NET Core 10 MVC project, this version is rebuilt end-to-end with Node.js, Express, MongoDB/Mongoose, React (Vite), Bootstrap 5, and Leaflet maps.
+This is a full-stack **MERN** (MongoDB, Express.js, React, Node.js) web app I built for the **Frigga Cloud Software Developer Intern** assessment. I originally had an ASP.NET Core 10 MVC version of this idea, so I rebuilt it from scratch using the MERN stack and kept the features simple, practical, and easy to use.
 
----
+## What Problem Does It Solve?
 
-## Problem Solved
+When something breaks in a city (a pothole, garbage pileup, leaking pipe, broken streetlight, or blocked drain), citizens usually don't have a straightforward place to report it and check if anything is actually being done. This app connects three roles in one place:
 
-Citizens often lack a simple, transparent way to report civic infrastructure problems (potholes, garbage buildup, water leaks, broken streetlights, drainage issues) and track whether authorities actually resolve them. Municipal administrators need a centralized dashboard to triage, map, assign, and moderate reports, while field workers need a focused view to navigate to the issue site and upload proof of completed work.
+- **Citizens** report issues with a photo and GPS location, then track the status.
+- **Admins** review incoming reports on a dashboard or map, assign them to a department and worker, and moderate duplicates/invalid posts.
+- **Workers** log in to see only their assigned tasks, navigate to the spot on the map, and upload a proof photo after fixing it.
 
----
+## Main Features
 
-## Features & Functionality
-
-### Citizen Role
-- Register a new account (`bcryptjs` password hashing + JWT authentication) and log in.
-- **Citizen Dashboard** with personal KPI summary counts (`Total Reported`, `Pending`, `In Progress`, `Resolved`) and recent submissions.
-- **Report Issue** with:
+### Citizen
+- Register and log in (passwords hashed with `bcryptjs`, session handled with JWT).
+- **Dashboard** showing counts for Total, Pending, In Progress, and Resolved reports.
+- **Report Issue** form with:
   - Title, description, and category (`Road Damage`, `Garbage Management`, `Water Leakage`, `Street Light`, `Drainage`, `Other`).
-  - **Auto-Suggest Category** button using keyword matching (`POST /api/issues/auto-suggest`).
-  - **Optional Photo Upload** (`multer` image validation + live preview).
-  - **GPS Location Capture** (auto-capture on load + **Locate Me** button).
-- **Post-Report Feedback** (`/report-success/:id`) with an interactive 1–5 star rating and optional comment.
-- **My Issues** gallery (strictly scoped to the logged-in citizen's own reports) with status filter and photo thumbnails.
-- **Issue Details** page (`/issues/:id`) with description, citizen photo, worker resolution proof photo, department/worker metadata, feedback display, and embedded Leaflet map.
+  - **Auto-Suggest Category** button that picks a category from keywords in the description.
+  - Optional **photo upload** with instant preview.
+  - **GPS location capture** (runs automatically on load + a **Locate Me** button).
+- **Post-report feedback** page with a 1–5 star rating and optional comment.
+- **My Issues** page filtered by status, plus a full **Issue Details** page showing both photos, assigned worker, feedback, and map pin.
 
-### Admin Role
-- **Admin Dashboard** with Total, Pending, In Progress, and Resolved KPI cards, recent activity table, and quick links to **Global Map** and **User Feedback**.
-- **Manage Issues** table with:
-  - Status, category, and date sort (`Newest First` / `Oldest First`) filters.
-  - **Department & Worker Assignment** dropdowns (assigning a worker automatically transitions `Pending` → `In Progress`).
-  - Status update dropdown (`Pending`, `In Progress`, `Resolved`).
-  - Thumbnails for citizen photos and worker resolution proof photos.
-  - View details/map link and delete action for invalid or duplicate reports.
-- **Global Issue Map** (`/admin/map`) showing color-coded Leaflet pins (`orange` = Pending, `blue` = In Progress, `green` = Resolved) with popups linking to details.
-- **Citizen Feedbacks** (`/admin/feedbacks`) displaying all submitted star ratings, comments, average rating, and linked issues.
+### Admin
+- **Dashboard** with status KPI cards, recent activity, and quick links to the Global Map and Feedbacks.
+- **Manage Issues** table with filters for status, category, and date order (newest/oldest).
+- Assign a **Department** and **Worker** right from the table (assigning a worker moves a `Pending` issue to `In Progress` automatically).
+- Update issue status, view photo/proof thumbnails, open full details, or delete invalid reports.
+- **Global Issue Map** using Leaflet + OpenStreetMap with color-coded pins (orange = Pending, blue = In Progress, green = Resolved).
+- **Feedbacks** page showing citizen ratings, comments, and the overall average rating.
 
-### Worker Role
-- **My Tasks** portal (`/worker`) showing only issues assigned to the logged-in worker (matched by email).
-- **Task Details** (`/worker/issues/:id`) with:
-  - Citizen issue photo and description.
-  - **Site Navigation Map** (Leaflet) with a **Navigate to Issue** button in both the pin popup and section header that opens Google Maps directions.
-  - **Upload Resolution Proof Photo** form that dynamically updates the button state (`Upload Proof of Work` → `Proof Uploaded (Select a new photo to replace)` → `Update Proof of Work`).
+### Worker
+- **My Tasks** page showing only issues assigned to the logged-in worker's email.
+- **Task Details** page with the citizen's description and photo, a **Site Navigation Map** with a **Navigate to Issue** button (opens Google Maps directions), and a **Proof of Work** photo upload.
+- After uploading a proof photo, the button updates automatically so the worker can see it's done or pick a new photo to replace it.
 
-### Security & API Quality
-- Protected routes on both backend (`protect` / `authorize(...roles)`) and frontend (`ProtectedRoute`).
-- Public registration always enforces `role: 'citizen'` to prevent privilege escalation.
-- Citizens cannot access admin/worker endpoints (`403`) or other citizens' issues (`403`).
-- `multer` restricts uploads to image MIME types (2 MB max) and stores photos directly in **MongoDB** as Base64 data URIs (no local disk files).
-- Input validation, proper HTTP status codes, and centralized Express error handling.
+## Tech Stack
 
----
+- **Database:** MongoDB with Mongoose
+- **Backend:** Node.js, Express.js, `bcryptjs`, `jsonwebtoken`, `multer`, `cors`, `dotenv`
+- **Frontend:** React 18 (Vite), React Router DOM v6, Axios, Bootstrap 5, Bootstrap Icons, Leaflet
 
-## Technologies Used
-
-- **Database**: MongoDB with Mongoose
-- **Backend**: Node.js, Express.js, `bcryptjs`, `jsonwebtoken`, `multer`, `cors`, `dotenv`
-- **Frontend**: React 18 (Vite), React Router DOM v6, Axios, Bootstrap 5, Bootstrap Icons, Leaflet (OpenStreetMap)
-
----
-
-## Application Architecture
+## How It's Structured
 
 ```text
-React Frontend (Vite + Bootstrap 5 + Leaflet)  --Axios + JWT-->  Express.js REST API  --Mongoose-->  MongoDB
-               localhost:5173                                       localhost:5000                  Users, Issues,
-                                                                   /uploads (multer)                Departments,
-                                                                                                    Workers, Feedback
+React (Vite) + Bootstrap + Leaflet  --Axios (JWT)-->  Express REST API  --Mongoose-->  MongoDB
+         localhost:5173                                 localhost:5000                (all data +
+                                                                                       Base64 images)
 ```
 
-### Folder Structure
+- `backend/` — `config/db.js`, `models/` (`User`, `Issue`, `Department`, `Worker`, `Feedback`), `controllers/`, `routes/`, `middleware/` (JWT auth, role check, `multer` memory upload, error handler), `seed.js`, `server.js`.
+- `frontend/` — `src/api/axios.js`, `src/context/AuthContext.jsx`, `src/components/` (`Navbar`, `LeafletMap`, `ProtectedRoute`, `StatusBadge`, alerts/spinner), and 14 pages under `src/pages/`.
 
-```text
-D:\City\SmartCity-MERN
-├── backend/
-│   ├── config/db.js
-│   ├── controllers/
-│   │   ├── adminController.js
-│   │   ├── authController.js
-│   │   ├── issueController.js
-│   │   └── workerController.js
-│   ├── middleware/
-│   │   ├── authMiddleware.js
-│   │   ├── errorMiddleware.js
-│   │   └── uploadMiddleware.js
-│   ├── models/
-│   │   ├── Department.js
-│   │   ├── Feedback.js
-│   │   ├── Issue.js
-│   │   ├── User.js
-│   │   └── Worker.js
-│   ├── routes/
-│   │   ├── adminRoutes.js
-│   │   ├── authRoutes.js
-│   │   ├── issueRoutes.js
-│   │   └── workerRoutes.js
-│   ├── seed.js
-│   ├── server.js
-│   ├── .env.example
-│   └── package.json
-├── frontend/
-│   ├── src/
-│   │   ├── api/axios.js
-│   │   ├── assets/hero_smart_city.png
-│   │   ├── components/
-│   │   │   ├── AlertMessage.jsx
-│   │   │   ├── LeafletMap.jsx
-│   │   │   ├── LoadingSpinner.jsx
-│   │   │   ├── Navbar.jsx
-│   │   │   ├── ProtectedRoute.jsx
-│   │   │   └── StatusBadge.jsx
-│   │   ├── context/AuthContext.jsx
-│   │   ├── pages/
-│   │   │   ├── AdminDashboardPage.jsx
-│   │   │   ├── AdminFeedbacksPage.jsx
-│   │   │   ├── CitizenDashboardPage.jsx
-│   │   │   ├── GlobalMapPage.jsx
-│   │   │   ├── HomePage.jsx
-│   │   │   ├── IssueDetailsPage.jsx
-│   │   │   ├── LoginPage.jsx
-│   │   │   ├── ManageIssuesPage.jsx
-│   │   │   ├── MyIssuesPage.jsx
-│   │   │   ├── RegisterPage.jsx
-│   │   │   ├── ReportIssuePage.jsx
-│   │   │   ├── ReportSuccessPage.jsx
-│   │   │   ├── WorkerTaskDetailsPage.jsx
-│   │   │   └── WorkerTasksPage.jsx
-│   │   ├── utils/media.js
-│   │   ├── App.jsx
-│   │   ├── constants.js
-│   │   ├── index.css
-│   │   └── main.jsx
-│   ├── .env.example
-│   ├── index.html
-│   ├── vite.config.js
-│   └── package.json
-├── screenshots/
-└── README.md
-```
+## Database Collections
 
----
+- **users** — `name`, `email` (unique), `password` (hashed), `role` (`citizen` / `admin` / `worker`), `createdAt`
+- **issues** — `title`, `description`, `category`, `user` (ref `User`), `status`, `imagePath`, `resolutionPhotoUrl`, `latitude`, `longitude`, `department` (ref `Department`), `worker` (ref `Worker`), timestamps
+- **departments** — `name` (unique)
+- **workers** — `name`, `email`, `department` (ref `Department`)
+- **feedbacks** — `issue` (unique ref `Issue`), `rating` (1–5), `comment`, `createdAt`
 
-## MongoDB Collections
+Uploaded photos are stored directly in MongoDB as Base64 data URIs (`data:image/...;base64,...`) with a **2 MB limit** per file so documents stay safely under MongoDB's 16 MB limit and no local upload folder is needed.
 
-| Collection | Key Fields |
-| :--- | :--- |
-| `users` | `name`, `email` (unique), `password` (bcrypt hashed), `role` (`citizen` / `admin` / `worker`), `createdAt` |
-| `issues` | `title`, `description`, `category`, `user` (ref `User`), `status`, `imagePath`, `resolutionPhotoUrl`, `latitude`, `longitude`, `department` (ref `Department`), `worker` (ref `Worker`), `createdAt`, `updatedAt` |
-| `departments` | `name` (unique) |
-| `workers` | `name`, `email`, `department` (ref `Department`) |
-| `feedbacks` | `issue` (unique ref `Issue`), `rating` (1–5), `comment`, `createdAt` |
+## API Endpoints
 
----
+**Auth (`/api/auth`)**
+- `POST /register` — Register a citizen (always forces `citizen` role)
+- `POST /login` — Log in (citizen, worker, or admin)
+- `GET /me` — Get current logged-in user
 
-## REST API Endpoints
+**Issues (`/api/issues`)**
+- `POST /auto-suggest` — Suggest category from description keywords
+- `POST /` — Create an issue (supports `multipart/form-data` with optional `image`, `latitude`, `longitude`)
+- `GET /` — Own issues for citizens; all issues for admins (filters: `status`, `category`, `dateSort`)
+- `GET /:id` — Single issue + feedback (owner, assigned worker, or admin)
+- `POST /:id/feedback` — Submit 1–5 star feedback
+- `PATCH /:id/status` — Update status *(admin only)*
+- `PATCH /:id/assign` — Assign department & worker *(admin only)*
+- `DELETE /:id` — Delete issue and linked feedback *(admin only)*
 
-### Auth (`/api/auth`)
-- `POST /api/auth/register` – Register citizen account (public)
-- `POST /api/auth/login` – Log in as citizen, worker, or admin (public)
-- `GET /api/auth/me` – Current authenticated user profile
+**Admin (`/api/admin`, admin only)**
+- `GET /meta` — List departments and workers
+- `GET /feedbacks` — List all citizen feedback
 
-### Issues (`/api/issues`)
-- `POST /api/issues/auto-suggest` – Suggest category from description keywords
-- `POST /api/issues` – Create issue (supports `multipart/form-data` with optional `image`, `latitude`, `longitude`)
-- `GET /api/issues` – Own issues for citizens; all issues for admins (`?status=`, `?category=`, `?dateSort=newest|oldest`)
-- `GET /api/issues/:id` – Single issue + feedback (owner, assigned worker, or admin)
-- `POST /api/issues/:id/feedback` – Submit 1–5 star feedback (owner or admin)
-- `PATCH /api/issues/:id/status` – Update status (admin only)
-- `PATCH /api/issues/:id/assign` – Assign department & worker (admin only; auto-transitions `Pending` → `In Progress`)
-- `DELETE /api/issues/:id` – Delete issue and linked feedback (admin only)
+**Worker (`/api/worker`, worker only)**
+- `GET /issues` — Issues assigned to the logged-in worker
+- `GET /issues/:id` — Assigned task details
+- `POST /issues/:id/photo` — Upload proof-of-work photo (`photo` field)
 
-### Admin (`/api/admin`, admin only)
-- `GET /api/admin/meta` – List seeded departments and workers
-- `GET /api/admin/feedbacks` – List all citizen feedback entries
+**Health**
+- `GET /api/health` — Quick check that the server is up
 
-### Worker (`/api/worker`, worker only)
-- `GET /api/worker/issues` – Issues assigned to logged-in worker
-- `GET /api/worker/issues/:id` – Single assigned task details
-- `POST /api/worker/issues/:id/photo` – Upload resolution proof photo (`multipart/form-data`, field `photo`)
+## Running Locally
 
-### Health
-- `GET /api/health` – API health check
+You'll need **Node.js** (v18+ recommended; I tested on v24) and **MongoDB** (local MongoDB Community Server or a free MongoDB Atlas cluster).
 
----
-
-## Setup & Installation Instructions
-
-### Prerequisites
-- Node.js (v18+ recommended; tested on v24.22.1)
-- MongoDB (local MongoDB Community Server or a MongoDB Atlas connection string)
-
-### 1. Backend Setup
-```powershell
+### 1. Backend
+```bash
 cd backend
-npm.cmd install
+npm install
 ```
-
-Copy `.env.example` to `.env` and configure your MongoDB URI and JWT secret:
+Copy `.env.example` to `.env` and fill in your MongoDB connection string and JWT secret:
 ```env
 PORT=5000
 MONGODB_URI=mongodb://127.0.0.1:27017/smartcity_mern
@@ -206,83 +112,69 @@ ADMIN_NAME=City Administrator
 ADMIN_EMAIL=admin@smartcity.com
 ADMIN_PASSWORD=Admin@123
 ```
-
-Seed the default Admin user, Worker login, 3 Departments, and 5 Workers:
-```powershell
-npm.cmd run seed
+Seed the default accounts, 3 departments, and 5 workers:
+```bash
+npm run seed
+```
+Start the backend (`http://localhost:5000`):
+```bash
+npm run dev
 ```
 
-Start the backend server:
-```powershell
-npm.cmd run dev
-```
-
-### 2. Frontend Setup
-```powershell
+### 2. Frontend
+Open a second terminal:
+```bash
 cd frontend
-npm.cmd install
+npm install
+```
+Copy `.env.example` to `.env` (`VITE_API_URL=http://localhost:5000/api`) and start React (`http://localhost:5173`):
+```bash
+npm run dev
 ```
 
-Copy `.env.example` to `.env` (`VITE_API_URL=http://localhost:5000/api`) and run:
-```powershell
-npm.cmd run dev
-```
+*(On Windows PowerShell, if `npm` scripts are blocked by execution policy, run `npm.cmd` instead.)*
 
-Open **http://localhost:5173** in your browser.
+## Default Test Logins (after running `npm run seed`)
 
-> **Windows PowerShell Note**: If `npm` is blocked by execution policy (`npm.ps1`), use `npm.cmd`.
+| Role | Email | Password |
+| :--- | :--- | :--- |
+| Admin | `admin@smartcity.com` | `Admin@123` |
+| Worker | `worker@smartcity.com` | `Worker@123` |
+| Citizen | Register any account on `/register` | — |
 
----
+## Testing & Known Limitations
 
-## Default Seeded Credentials
-
-| Role | Email | Password | Home Route |
-| :--- | :--- | :--- | :--- |
-| **Admin** | `admin@smartcity.com` | `Admin@123` | `/admin/dashboard` |
-| **Worker** | `worker@smartcity.com` | `Worker@123` | `/worker` |
-| **Citizen** | *Register any account via `/register`* | — | `/dashboard` |
-
----
-
-## Testing Summary
-
-Tested end-to-end against a live MongoDB instance (`127.0.0.1/smartcity_mern`):
-- Citizen registration (forces `citizen` role, hides password), login, and `/api/auth/me`.
-- Admin login and Worker login.
-- Issue creation with optional GPS coordinates and `Pending` default.
-- Citizen data isolation (`GET /api/issues` scoped to owner; `403` when accessing another citizen's issue).
+What I tested against a live MongoDB instance:
+- Citizen registration (confirming it forces the `citizen` role and hides passwords), login, and `/api/auth/me`.
+- Admin and Worker logins.
+- Issue creation with GPS coordinates and Base64 photo uploads stored directly in MongoDB.
+- Citizen data isolation (citizens only see their own reports and get `403` on someone else's issue ID).
 - Admin viewing all issues, filtering, sorting, assigning department/worker (auto `Pending` → `In Progress`), updating status, and deleting issues.
-- Post-report feedback submission and Admin Feedbacks view.
-- Worker portal listing assigned tasks and viewing task details.
-- Unauthorized access rejection (`401` without token, `403` for citizen on admin endpoints).
-- Validation & error handling (`400` invalid category/status/ObjectId, `409` duplicate email).
-- Frontend production build (`npm.cmd run build`) passes with zero errors.
+- Post-report feedback submission and admin feedback listing.
+- Worker portal listing assigned tasks and uploading proof-of-work photos directly into MongoDB.
+- Auth/validation errors (`401` with no token, `403` for unauthorized role access, `400` on invalid input/ObjectId, `409` on duplicate email).
+- Frontend production build (`npm run build`) with zero errors.
 
----
+Known limitations:
+- Images are capped at **2 MB** because they're stored as Base64 data URIs inside MongoDB documents. For a bigger production app, I'd move them to Cloudinary or S3 (or GridFS).
+- Category auto-suggest uses simple keyword matching rather than an ML model.
+- Locally on my machine I tested with `mongodb-memory-server` since MongoDB Community Server wasn't installed; use MongoDB Atlas or local MongoDB in `backend/.env` for permanent storage.
 
-## Known Limitations
-
-- **MongoDB Image Storage Limit**: Uploaded citizen photos and worker resolution photos are stored directly in MongoDB as Base64 data URIs (2 MB upload limit per image so documents stay well under MongoDB's 16 MB limit). For large production media libraries, cloud object storage (e.g., S3/Cloudinary) or GridFS would be preferred.
-- **Keyword Auto-Suggest**: Category auto-suggest uses deterministic keyword matching rather than an external ML model.
-- **Local Testing DB**: During local development without a system MongoDB service, testing used an isolated `mongodb-memory-server` instance (ephemeral in-memory data). Point `MONGODB_URI` in `backend/.env` to MongoDB Atlas or local MongoDB Community Server for persistent storage.
-
----
-
-## Screenshots / Demonstration
+## Screenshots
 
 ### Citizen Dashboard
 ![Citizen Dashboard](screenshots/citizen-dashboard.png)
 
-### Report Issue (Auto-Suggest Category, Photo Upload & GPS)
+### Report Issue (Auto-Suggest, Photo Upload & GPS)
 ![Report Issue](screenshots/report-issue.png)
 
 ### My Reported Issues
 ![My Reported Issues](screenshots/my-issues.png)
 
-### Admin – Manage Reported Issues (Department & Worker Assignment)
+### Admin – Manage Issues (Department & Worker Assignment)
 ![Admin Manage Issues](screenshots/manage-issues.png)
 
-### Issue Details (Citizen Photo, Worker Resolution Proof & Map)
+### Issue Details (Photos & Map)
 ![Issue Details](screenshots/issue-details.png)
 
 ### Admin – Global Issue Map
