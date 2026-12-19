@@ -1,38 +1,29 @@
-const fs = require('fs');
-const path = require('path');
 const multer = require('multer');
 
-const createUploader = (subdir = '') => {
-  const uploadDir = path.join(__dirname, '..', 'uploads', subdir);
-  fs.mkdirSync(uploadDir, { recursive: true });
+const fileFilter = (req, file, cb) => {
+  if (file.mimetype && file.mimetype.startsWith('image/')) {
+    cb(null, true);
+  } else {
+    const err = new Error('Only image files are allowed.');
+    err.statusCode = 400;
+    cb(err, false);
+  }
+};
 
-  const storage = multer.diskStorage({
-    destination: (req, file, cb) => cb(null, uploadDir),
-    filename: (req, file, cb) => {
-      const ext = path.extname(file.originalname).toLowerCase() || '.jpg';
-      const safeName = `${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`;
-      cb(null, safeName);
-    },
-  });
+// Store uploaded images in memory so controllers can persist them directly in MongoDB as Base64 data URIs
+const memoryUpload = multer({
+  storage: multer.memoryStorage(),
+  fileFilter,
+  limits: { fileSize: 2 * 1024 * 1024 }, // 2 MB limit (safe for MongoDB document size)
+});
 
-  const fileFilter = (req, file, cb) => {
-    if (file.mimetype && file.mimetype.startsWith('image/')) {
-      cb(null, true);
-    } else {
-      const err = new Error('Only image files are allowed.');
-      err.statusCode = 400;
-      cb(err, false);
-    }
-  };
-
-  return multer({
-    storage,
-    fileFilter,
-    limits: { fileSize: 5 * 1024 * 1024 },
-  });
+const bufferToDataUri = (file) => {
+  if (!file || !file.buffer) return null;
+  return `data:${file.mimetype};base64,${file.buffer.toString('base64')}`;
 };
 
 module.exports = {
-  uploadIssuePhoto: createUploader('issues'),
-  uploadResolutionPhoto: createUploader('resolutions'),
+  uploadIssuePhoto: memoryUpload,
+  uploadResolutionPhoto: memoryUpload,
+  bufferToDataUri,
 };

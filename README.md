@@ -46,7 +46,7 @@ Citizens often lack a simple, transparent way to report civic infrastructure pro
 - Protected routes on both backend (`protect` / `authorize(...roles)`) and frontend (`ProtectedRoute`).
 - Public registration always enforces `role: 'citizen'` to prevent privilege escalation.
 - Citizens cannot access admin/worker endpoints (`403`) or other citizens' issues (`403`).
-- `multer` restricts uploads to image MIME types (5 MB max).
+- `multer` restricts uploads to image MIME types (2 MB max) and stores photos directly in **MongoDB** as Base64 data URIs (no local disk files).
 - Input validation, proper HTTP status codes, and centralized Express error handling.
 
 ---
@@ -263,7 +263,7 @@ Tested end-to-end against a live MongoDB instance (`127.0.0.1/smartcity_mern`):
 
 ## Known Limitations
 
-- **Local Disk Uploads**: Uploaded citizen photos and worker resolution photos are stored locally in `backend/uploads/` (ignored by Git). For multi-instance cloud hosting, an object storage service (e.g., S3/Cloudinary) would be required.
+- **MongoDB Image Storage Limit**: Uploaded citizen photos and worker resolution photos are stored directly in MongoDB as Base64 data URIs (2 MB upload limit per image so documents stay well under MongoDB's 16 MB limit). For large production media libraries, cloud object storage (e.g., S3/Cloudinary) or GridFS would be preferred.
 - **Keyword Auto-Suggest**: Category auto-suggest uses deterministic keyword matching rather than an external ML model.
 - **Local Testing DB**: During local development without a system MongoDB service, testing used an isolated `mongodb-memory-server` instance (ephemeral in-memory data). Point `MONGODB_URI` in `backend/.env` to MongoDB Atlas or local MongoDB Community Server for persistent storage.
 

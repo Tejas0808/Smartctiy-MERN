@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const Issue = require('../models/Issue');
 const Feedback = require('../models/Feedback');
 const { ISSUE_CATEGORIES, ISSUE_STATUSES } = require('../models/Issue');
+const { bufferToDataUri } = require('../middleware/uploadMiddleware');
 
 const populateIssue = (query) =>
   query
@@ -61,7 +62,7 @@ const createIssue = async (req, res, next) => {
       status: 'Pending',
       latitude: latitude ? String(latitude).trim() : null,
       longitude: longitude ? String(longitude).trim() : null,
-      imagePath: req.file ? `/uploads/issues/${req.file.filename}` : null,
+      imagePath: req.file ? bufferToDataUri(req.file) : null,
     };
 
     const issue = await Issue.create(issueData);

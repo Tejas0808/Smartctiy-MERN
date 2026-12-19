@@ -1,9 +1,9 @@
-export const getMediaUrl = (relativePath) => {
-  if (!relativePath) return null;
-  if (/^https?:\/\//i.test(relativePath)) return relativePath;
+export const getMediaUrl = (value) => {
+  if (!value) return null;
+  if (/^(https?:\/\/|data:)/i.test(value)) return value;
   const apiUrl = import.meta.env.VITE_API_URL || '';
   if (apiUrl.startsWith('http')) {
-    return `${apiUrl.replace(/\/api\/?$/, '')}${relativePath}`;
+    return `${apiUrl.replace(/\/api\/?$/, '')}${value}`;
   }
-  return relativePath;
+  return value;
 };

@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const Issue = require('../models/Issue');
 const Worker = require('../models/Worker');
+const { bufferToDataUri } = require('../middleware/uploadMiddleware');
 
 const findWorkerForUser = (user) =>
   Worker.findOne({ email: (user.email || '').toLowerCase() }).populate('department', 'name');
@@ -82,7 +83,7 @@ const uploadResolutionPhoto = async (req, res, next) => {
       return res.status(400).json({ message: 'Please select a valid image file to upload.' });
     }
 
-    issue.resolutionPhotoUrl = `/uploads/resolutions/${req.file.filename}`;
+    issue.resolutionPhotoUrl = bufferToDataUri(req.file);
     await issue.save();
 
     const populatedIssue = await Issue.findById(issue._id)
