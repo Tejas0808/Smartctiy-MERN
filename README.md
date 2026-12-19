@@ -270,10 +270,26 @@ Tested end-to-end against a live MongoDB instance (`127.0.0.1/smartcity_mern`):
 
 ## Screenshots / Demonstration
 
-### Worker Task Details & Site Navigation Map
-![Worker Task Details and Site Navigation Map](screenshots/worker-task.jpg)
+### Citizen Dashboard
+![Citizen Dashboard](screenshots/citizen-dashboard.png)
 
-*(Add additional screenshots—Home Page, Report Issue, Admin Dashboard, Global Map—to `screenshots/` and link them here.)*
+### Report Issue (Auto-Suggest Category, Photo Upload & GPS)
+![Report Issue](screenshots/report-issue.png)
+
+### My Reported Issues
+![My Reported Issues](screenshots/my-issues.png)
+
+### Admin – Manage Reported Issues (Department & Worker Assignment)
+![Admin Manage Issues](screenshots/manage-issues.png)
+
+### Issue Details (Citizen Photo, Worker Resolution Proof & Map)
+![Issue Details](screenshots/issue-details.png)
+
+### Admin – Global Issue Map
+![Global Issue Map](screenshots/global-map.png)
+
+### Worker – Task Details & Site Navigation Map
+![Worker Task Details and Site Navigation Map](screenshots/worker-task.jpg)
 
 ---
 
